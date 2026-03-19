@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Metin Kasası</title>
+    <style>
+      :root {
+        --bg: #0f1115;
+        --panel: #151923;
+        --panel2: #10131b;
+        --text: #e9edf5;
+        --muted: #9aa4b2;
+        --border: #252b3a;
+        --accent: #4f8cff;
+        --danger: #ff4d6d;
+        --ok: #2ecc71;
+        --warn: #f1c40f;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(180deg, var(--panel), var(--panel2));
+        position: sticky;
+        top: 0;
+        z-index: 10;
+      }
+      header .row {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      h1 {
+        font-size: 16px;
+        margin: 0;
+        letter-spacing: 0.2px;
+      }
+      .hint { color: var(--muted); font-size: 12px; }
+      .wrap {
+        display: grid;
+        grid-template-columns: 320px 1fr;
+        gap: 12px;
+        padding: 12px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+      @media (max-width: 900px) {
+        .wrap { grid-template-columns: 1fr; }
+      }
+      .card {
+        border: 1px solid var(--border);
+        background: rgba(21,25,35,0.85);
+        border-radius: 10px;
+        overflow: hidden;
+      }
+      .card .top {
+        padding: 10px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      .card .body { padding: 10px; }
+      .grid { display: grid; gap: 8px; }
+      label { font-size: 12px; color: var(--muted); }
+      input[type="text"], textarea, input[type="search"], select {
+        width: 100%;
+        padding: 10px 10px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: #0c0f15;
+        color: var(--text);
+        outline: none;
+      }
+      select { cursor: pointer; }
+      textarea { min-height: 260px; resize: vertical; line-height: 1.4; }
+      .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+      button {
+        border: 1px solid var(--border);
+        background: #0c0f15;
+        color: var(--text);
+        padding: 9px 10px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: transform 0.05s ease;
+      }
+      button:active { transform: translateY(1px); }
+      button.primary { border-color: rgba(79,140,255,0.6); background: rgba(79,140,255,0.14); }
+      button.danger { border-color: rgba(255,77,109,0.55); background: rgba(255,77,109,0.12); }
+      button.ghost { background: transparent; }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
+      .list {
+        display: grid;
+        gap: 8px;
+      }
+      .group {
+        display: grid;
+        gap: 8px;
+      }
+      .groupHeader {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px;
+        background: rgba(12,15,21,0.45);
+        cursor: pointer;
+        user-select: none;
+      }
+      .groupHeader .left {
+        display: flex;
+        gap: 8px;
+        align-items: baseline;
+        min-width: 0;
+      }
+      .groupHeader .name {
+        font-weight: 700;
+        font-size: 13px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .groupHeader .count { color: var(--muted); font-size: 12px; }
+      .groupHeader .chev { color: var(--muted); font-size: 12px; }
+      .groupBody { display: grid; gap: 8px; }
+      .dragging { opacity: 0.55; }
+      .dropTarget {
+        border-color: rgba(79,140,255,0.65) !important;
+        box-shadow: 0 0 0 2px rgba(79,140,255,0.12) inset;
+      }
+      .dragHint { color: var(--muted); font-size: 11px; }
+      .item {
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px;
+        background: rgba(12,15,21,0.6);
+        cursor: pointer;
+      }
+      .item.active {
+        border-color: rgba(79,140,255,0.65);
+        box-shadow: 0 0 0 2px rgba(79,140,255,0.12) inset;
+      }
+      .item .title {
+        font-weight: 600;
+        font-size: 13px;
+        margin-bottom: 2px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .item .meta {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .item .actions {
+        display: flex;
+        gap: 6px;
+        justify-content: flex-end;
+        margin-top: 8px;
+      }
+      .item .actions button { padding: 6px 8px; font-size: 12px; }
+      .status {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .status b { color: var(--text); }
+      .pill {
+        display: inline-flex;
+        gap: 6px;
+        align-items: center;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 12px;
+        color: var(--muted);
+        background: rgba(12,15,21,0.45);
+      }
+      .kbd {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+        border: 1px solid var(--border);
+        border-bottom-width: 2px;
+        padding: 1px 6px;
+        border-radius: 6px;
+        color: var(--text);
+        background: #0c0f15;
+      }
+      .row2 { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+      .small { font-size: 12px; color: var(--muted); }
+      .hr { height: 1px; background: var(--border); margin: 10px 0; }
+      .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <h1>Metin Kasası</h1>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section class="card">
+        <div class="top">
+          <div class="row2" style="flex: 1;">
+            <div style="flex: 1; min-width: 200px;">
+              <label for="search">Ara</label>
+              <input id="search" type="search" placeholder="örn. müşteri mesajı, açıklama, taslak..." />
+            </div>
+            <div style="min-width: 180px;">
+              <label for="categoryFilter">Kategori</label>
+              <select id="categoryFilter"></select>
+            </div>
+          </div>
+          <div class="row2">
+            <button id="newBtn" class="ghost" type="button">Yeni</button>
+            <button id="exportBtn" class="ghost" type="button">Dışa aktar</button>
+            <label for="importFile" class="ghost" style="cursor:pointer;">
+              <span class="small">İçe aktar</span>
+            </label>
+            <input id="importFile" type="file" accept="application/json" style="display:none;" />
+          </div>
+        </div>
+        <div class="body">
+          <div id="list" class="list"></div>
+          <div class="hr"></div>
+          <div class="small">
+            Depolama: <span class="mono">localStorage</span> (aynı tarayıcı/PC’de kalır). Dışa aktar ile yedek alabilirsin.
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="top">
+          <div class="status" id="status">Hazır</div>
+          <div class="btns">
+            <button id="copyBtn" class="primary" type="button" disabled>Kopyala</button>
+            <button id="saveBtn" class="primary" type="button">Kaydet</button>
+            <button id="deleteBtn" class="danger" type="button" disabled>Sil</button>
+          </div>
+        </div>
+        <div class="body">
+          <div class="grid">
+            <div>
+              <label for="title">Başlık</label>
+              <input id="title" type="text" placeholder="örn. Ürün açıklaması - Kısa" />
+            </div>
+            <div>
+              <label for="category">Kategori</label>
+              <input id="category" type="text" list="categoryList" placeholder="örn. A, B, Ürün, Mesajlar" />
+              <datalist id="categoryList"></datalist>
+            </div>
+            <div>
+              <label for="text">Metin</label>
+              <textarea id="text" placeholder="Metni buraya yapıştır..."></textarea>
+              <div class="row2" style="justify-content: space-between; margin-top: 6px;">
+                <div class="small" id="counts">0 karakter</div>
+                <div class="small" id="editedHint"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      const STORAGE_KEY = "metin-kasasi:v1";
+      const UI_COLLAPSED_CATS_KEY = "metin-kasasi:collapsedCats:v1";
+      const UI_CATEGORY_ORDER_KEY = "metin-kasasi:categoryOrder:v1";
+      const DEFAULT_CATEGORY = "Genel";
+
+      /** @typedef {{ id: string, title: string, category: string, order: number, text: string, createdAt: number, updatedAt: number }} Entry */
+
+      const els = {
+        list: document.getElementById("list"),
+        search: document.getElementById("search"),
+        categoryFilter: document.getElementById("categoryFilter"),
+        newBtn: document.getElementById("newBtn"),
+        exportBtn: document.getElementById("exportBtn"),
+        importFile: document.getElementById("importFile"),
+        title: document.getElementById("title"),
+        category: document.getElementById("category"),
+        categoryList: document.getElementById("categoryList"),
+        text: document.getElementById("text"),
+        saveBtn: document.getElementById("saveBtn"),
+        copyBtn: document.getElementById("copyBtn"),
+        deleteBtn: document.getElementById("deleteBtn"),
+        status: document.getElementById("status"),
+        counts: document.getElementById("counts"),
+        editedHint: document.getElementById("editedHint"),
+      };
+
+      /** @type {Entry[]} */
+      let entries = [];
+      /** @type {string|null} */
+      let activeId = null;
+      let dirty = false;
+      /** @type {Set<string>} */
+      let collapsedCategories = new Set();
+      /** @type {string[]} */
+      let categoryOrder = [];
+      let isDragging = false;
+
+      function now() { return Date.now(); }
+      function uid() { return Math.random().toString(16).slice(2) + "-" + Math.random().toString(16).slice(2); }
+
+      function fmt(ts) {
+        try { return new Date(ts).toLocaleString("tr-TR"); }
+        catch { return String(ts); }
+      }
+
+      function setStatus(text, kind = "info") {
+        const prefix = kind === "ok" ? "✓ " : kind === "warn" ? "!" : kind === "error" ? "× " : "";
+        els.status.innerHTML = `<b>${prefix}</b>${escapeHtml(text)}`;
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function normalizeCategory(cat) {
+        const c = String(cat ?? "").trim();
+        return c ? c : DEFAULT_CATEGORY;
+      }
+
+      /** @returns {Entry} */
+      function normalizeEntry(x) {
+        const obj = (x && typeof x === "object") ? x : {};
+        const createdAt = Number(obj.createdAt || now());
+        const updatedAt = Number(obj.updatedAt || createdAt || now());
+        return {
+          id: String(obj.id || uid()),
+          title: String(obj.title || "(Başlıksız)"),
+          category: normalizeCategory(obj.category),
+          order: Number.isFinite(Number(obj.order)) ? Number(obj.order) : updatedAt,
+          text: String(obj.text || ""),
+          createdAt,
+          updatedAt,
+        };
+      }
+
+      function loadCollapsedCategories() {
+        try {
+          const raw = localStorage.getItem(UI_COLLAPSED_CATS_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          collapsedCategories = new Set(Array.isArray(arr) ? arr.map(String) : []);
+        } catch {
+          collapsedCategories = new Set();
+        }
+      }
+
+      function persistCollapsedCategories() {
+        try {
+          localStorage.setItem(UI_COLLAPSED_CATS_KEY, JSON.stringify(Array.from(collapsedCategories)));
+        } catch {}
+      }
+
+      function loadCategoryOrder() {
+        try {
+          const raw = localStorage.getItem(UI_CATEGORY_ORDER_KEY);
+          const arr = raw ? JSON.parse(raw) : [];
+          categoryOrder = Array.isArray(arr) ? arr.map(String) : [];
+        } catch {
+          categoryOrder = [];
+        }
+      }
+
+      function persistCategoryOrder() {
+        try {
+          localStorage.setItem(UI_CATEGORY_ORDER_KEY, JSON.stringify(categoryOrder));
+        } catch {}
+      }
+
+      function load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          entries = Array.isArray(parsed) ? parsed.map(normalizeEntry) : [];
+        } catch {
+          entries = [];
+        }
+      }
+
+      function persist() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+      }
+
+      function sortEntries() {
+        // global order is not shown directly; keep stable-ish for safety
+        entries.sort((a, b) => (b.updatedAt ?? 0) - (a.updatedAt ?? 0));
+      }
+
+      function getActive() {
+        return entries.find(e => e.id === activeId) || null;
+      }
+
+      function getDefaultCategoryForNew() {
+        const f = String(els.categoryFilter.value || "");
+        if (f && f !== "__all__") return f;
+        return DEFAULT_CATEGORY;
+      }
+
+      function resetEditor() {
+        activeId = null;
+        els.title.value = "";
+        els.category.value = getDefaultCategoryForNew();
+        els.text.value = "";
+        dirty = false;
+        updateDirtyUI();
+        updateCounts();
+        render();
+        setStatus("Yeni kayıt", "info");
+      }
+
+      function selectEntry(id) {
+        const e = entries.find(x => x.id === id);
+        if (!e) return;
+        activeId = id;
+        els.title.value = e.title || "";
+        els.category.value = normalizeCategory(e.category);
+        els.text.value = e.text || "";
+        dirty = false;
+        updateDirtyUI();
+        updateCounts();
+        render();
+        setStatus("Seçildi", "ok");
+      }
+
+      function updateCounts() {
+        const len = (els.text.value || "").length;
+        els.counts.textContent = `${len} karakter`;
+      }
+
+      function updateDirtyUI() {
+        els.copyBtn.disabled = !activeId && !(els.text.value || "").trim();
+        els.deleteBtn.disabled = !activeId;
+        els.editedHint.textContent = dirty ? "Düzenlendi (Kaydet)" : "";
+      }
+
+      function matchesSearch(e, q) {
+        if (!q) return true;
+        const hay = `${e.title}\n${e.category}\n${e.text}`.toLowerCase();
+        return hay.includes(q.toLowerCase());
+      }
+
+      function matchesCategory(e, cat) {
+        if (!cat || cat === "__all__") return true;
+        return normalizeCategory(e.category) === cat;
+      }
+
+      function categorySort(a, b) {
+        if (a === DEFAULT_CATEGORY && b !== DEFAULT_CATEGORY) return -1;
+        if (b === DEFAULT_CATEGORY && a !== DEFAULT_CATEGORY) return 1;
+        return a.localeCompare(b, "tr");
+      }
+
+      function ensureCategoryOrderKnown(cats) {
+        const wanted = new Set(cats);
+        const kept = categoryOrder.filter(c => wanted.has(c));
+        const missing = cats.filter(c => !kept.includes(c)).sort(categorySort);
+        categoryOrder = [...kept, ...missing];
+        persistCategoryOrder();
+      }
+
+      function getOrderedCategories(cats) {
+        ensureCategoryOrderKnown(cats);
+        const wanted = new Set(cats);
+        return categoryOrder.filter(c => wanted.has(c));
+      }
+
+      function ensureEntryOrders() {
+        const byCat = new Map();
+        for (const e of entries) {
+          e.category = normalizeCategory(e.category);
+          if (!Number.isFinite(Number(e.order))) e.order = Number(e.updatedAt || now());
+          const c = e.category;
+          if (!byCat.has(c)) byCat.set(c, []);
+          byCat.get(c).push(e);
+        }
+        for (const [cat, arr] of byCat.entries()) {
+          arr.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.updatedAt ?? 0) - (b.updatedAt ?? 0));
+          for (let i = 0; i < arr.length; i++) arr[i].order = i + 1;
+        }
+      }
+
+      function reindexCategoryOrders(catName) {
+        const c = normalizeCategory(catName);
+        const arr = entries.filter(e => normalizeCategory(e.category) === c);
+        arr.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.updatedAt ?? 0) - (b.updatedAt ?? 0));
+        for (let i = 0; i < arr.length; i++) arr[i].order = i + 1;
+      }
+
+      function nextOrderInCategory(catName) {
+        const c = normalizeCategory(catName);
+        let max = 0;
+        for (const e of entries) {
+          if (normalizeCategory(e.category) === c) max = Math.max(max, Number(e.order) || 0);
+        }
+        return max + 1;
+      }
+
+      function refreshCategoryUI() {
+        const prev = String(els.categoryFilter.value || "__all__");
+        const cats = Array.from(new Set(entries.map(e => normalizeCategory(e.category))));
+        const orderedCats = getOrderedCategories(cats);
+
+        // filter select
+        els.categoryFilter.innerHTML = [
+          `<option value="__all__">Tümü</option>`,
+          ...orderedCats.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+        ].join("");
+        const next = (prev === "__all__" || orderedCats.includes(prev)) ? prev : "__all__";
+        els.categoryFilter.value = next;
+
+        // datalist for editor category input
+        els.categoryList.innerHTML = orderedCats.map(c => `<option value="${escapeHtml(c)}"></option>`).join("");
+      }
+
+      function render() {
+        sortEntries();
+        refreshCategoryUI();
+        const q = (els.search.value || "").trim();
+        const cat = String(els.categoryFilter.value || "__all__");
+        const filtered = entries.filter(e => matchesSearch(e, q)).filter(e => matchesCategory(e, cat));
+
+        if (filtered.length === 0) {
+          els.list.innerHTML = `<div class="small">Kayıt yok.</div>`;
+          return;
+        }
+
+        const groups = new Map();
+        for (const e of filtered) {
+          const c = normalizeCategory(e.category);
+          if (!groups.has(c)) groups.set(c, []);
+          groups.get(c).push(e);
+        }
+
+        const orderedCats = getOrderedCategories(Array.from(groups.keys()));
+        els.list.innerHTML = orderedCats.map(catName => {
+          const items = groups.get(catName) || [];
+          items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.updatedAt ?? 0) - (b.updatedAt ?? 0));
+          const isCollapsed = collapsedCategories.has(catName);
+          const bodyStyle = isCollapsed ? `style="display:none;"` : "";
+          const chev = isCollapsed ? "▶" : "▼";
+
+          const itemsHtml = items.map(e => {
+            const isActive = e.id === activeId;
+            const preview = (e.text || "").replaceAll("\n", " ").slice(0, 140);
+            return `
+              <div class="item ${isActive ? "active" : ""}" data-id="${escapeHtml(e.id)}" data-cat="${escapeHtml(normalizeCategory(e.category))}" draggable="true" role="button" tabindex="0">
+                <div class="title">${escapeHtml(e.title || "(Başlıksız)")}</div>
+                <div class="meta">
+                  <span>${escapeHtml(preview)}${(e.text || "").length > 140 ? "…" : ""}</span>
+                </div>
+                <div class="meta" style="margin-top:6px;">
+                  <span>${escapeHtml(fmt(e.updatedAt || e.createdAt))}</span>
+                  <span class="mono">${escapeHtml((e.text || "").length)} ch</span>
+                </div>
+                <div class="actions">
+                  <button type="button" class="ghost" data-action="copy" data-id="${escapeHtml(e.id)}">Kopyala</button>
+                  <button type="button" class="ghost" data-action="select" data-id="${escapeHtml(e.id)}">Aç</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          return `
+            <div class="group" data-cat="${escapeHtml(catName)}">
+              <div class="groupHeader" data-action="toggleCat" data-cat="${escapeHtml(catName)}" draggable="true" role="button" tabindex="0" aria-expanded="${isCollapsed ? "false" : "true"}">
+                <div class="left">
+                  <div class="name">${escapeHtml(catName)}</div>
+                  <div class="count">(${escapeHtml(items.length)} kayıt)</div>
+                </div>
+                <div class="chev mono">${escapeHtml(chev)}</div>
+              </div>
+              <div class="groupBody" ${bodyStyle}>
+                ${itemsHtml}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // list click handlers
+        els.list.querySelectorAll("[data-action='toggleCat']").forEach(h => {
+          h.addEventListener("click", (ev) => {
+            if (isDragging) return;
+            ev.stopPropagation();
+            const catName = h.getAttribute("data-cat");
+            if (!catName) return;
+            if (collapsedCategories.has(catName)) collapsedCategories.delete(catName);
+            else collapsedCategories.add(catName);
+            persistCollapsedCategories();
+            render();
+          });
+          h.addEventListener("keydown", (ev) => {
+            if (isDragging) return;
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              const catName = h.getAttribute("data-cat");
+              if (!catName) return;
+              if (collapsedCategories.has(catName)) collapsedCategories.delete(catName);
+              else collapsedCategories.add(catName);
+              persistCollapsedCategories();
+              render();
+            }
+          });
+        });
+        els.list.querySelectorAll("[data-action='select']").forEach(btn => {
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            selectEntry(btn.getAttribute("data-id"));
+          });
+        });
+        els.list.querySelectorAll("[data-action='copy']").forEach(btn => {
+          btn.addEventListener("click", async (ev) => {
+            ev.stopPropagation();
+            const id = btn.getAttribute("data-id");
+            const e = entries.find(x => x.id === id);
+            if (!e) return;
+            await copyText(e.text || "");
+          });
+        });
+        els.list.querySelectorAll(".item").forEach(item => {
+          item.addEventListener("click", () => {
+            if (isDragging) return;
+            selectEntry(item.getAttribute("data-id"));
+          });
+          item.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+              ev.preventDefault();
+              selectEntry(item.getAttribute("data-id"));
+            }
+          });
+        });
+
+        // drag & drop: categories
+        els.list.querySelectorAll(".groupHeader").forEach(h => {
+          h.addEventListener("dragstart", (ev) => {
+            const catName = h.getAttribute("data-cat");
+            if (!catName) return;
+            isDragging = true;
+            h.classList.add("dragging");
+            try {
+              ev.dataTransfer.effectAllowed = "move";
+              ev.dataTransfer.setData("text/plain", `cat:${catName}`);
+            } catch {}
+          });
+          h.addEventListener("dragend", () => {
+            isDragging = false;
+            h.classList.remove("dragging");
+            els.list.querySelectorAll(".dropTarget").forEach(x => x.classList.remove("dropTarget"));
+          });
+          h.addEventListener("dragover", (ev) => {
+            ev.preventDefault();
+            h.classList.add("dropTarget");
+            try { ev.dataTransfer.dropEffect = "move"; } catch {}
+          });
+          h.addEventListener("dragleave", () => {
+            h.classList.remove("dropTarget");
+          });
+          h.addEventListener("drop", (ev) => {
+            ev.preventDefault();
+            const targetCat = h.getAttribute("data-cat");
+            if (!targetCat) return;
+            let payload = "";
+            try { payload = ev.dataTransfer.getData("text/plain") || ""; } catch {}
+
+            // drop category onto category
+            if (payload.startsWith("cat:")) {
+              const srcCat = payload.slice(4);
+              if (!srcCat || srcCat === targetCat) return;
+              const cats = Array.from(new Set(entries.map(e => normalizeCategory(e.category))));
+              ensureCategoryOrderKnown(cats);
+              const srcIdx = categoryOrder.indexOf(srcCat);
+              const tgtIdx = categoryOrder.indexOf(targetCat);
+              if (srcIdx === -1 || tgtIdx === -1) return;
+              categoryOrder.splice(srcIdx, 1);
+              const insertAt = srcIdx < tgtIdx ? tgtIdx : tgtIdx;
+              categoryOrder.splice(insertAt, 0, srcCat);
+              persistCategoryOrder();
+              render();
+              setStatus("Kategori sırası güncellendi", "ok");
+              return;
+            }
+
+            // drop entry onto category header (move to end)
+            if (payload.startsWith("entry:")) {
+              const entryId = payload.slice(6);
+              const e = entries.find(x => x.id === entryId);
+              if (!e) return;
+              const oldCat = normalizeCategory(e.category);
+              const newCat = normalizeCategory(targetCat);
+              if (oldCat === newCat) {
+                // move to end within same category
+                e.order = nextOrderInCategory(newCat);
+                reindexCategoryOrders(newCat);
+              } else {
+                e.category = newCat;
+                e.order = nextOrderInCategory(newCat);
+                reindexCategoryOrders(oldCat);
+                reindexCategoryOrders(newCat);
+              }
+              e.updatedAt = now();
+              persist();
+              render();
+              setStatus("Taşındı", "ok");
+              return;
+            }
+          });
+        });
+
+        // drag & drop: items (reorder + cross-category)
+        els.list.querySelectorAll(".item[draggable='true']").forEach(it => {
+          it.addEventListener("dragstart", (ev) => {
+            const id = it.getAttribute("data-id");
+            if (!id) return;
+            isDragging = true;
+            it.classList.add("dragging");
+            try {
+              ev.dataTransfer.effectAllowed = "move";
+              ev.dataTransfer.setData("text/plain", `entry:${id}`);
+            } catch {}
+          });
+          it.addEventListener("dragend", () => {
+            isDragging = false;
+            it.classList.remove("dragging");
+            els.list.querySelectorAll(".dropTarget").forEach(x => x.classList.remove("dropTarget"));
+          });
+          it.addEventListener("dragover", (ev) => {
+            ev.preventDefault();
+            it.classList.add("dropTarget");
+            try { ev.dataTransfer.dropEffect = "move"; } catch {}
+          });
+          it.addEventListener("dragleave", () => {
+            it.classList.remove("dropTarget");
+          });
+          it.addEventListener("drop", (ev) => {
+            ev.preventDefault();
+            let payload = "";
+            try { payload = ev.dataTransfer.getData("text/plain") || ""; } catch {}
+            if (!payload.startsWith("entry:")) return;
+
+            const srcId = payload.slice(6);
+            const targetId = it.getAttribute("data-id");
+            if (!srcId || !targetId || srcId === targetId) return;
+
+            const src = entries.find(x => x.id === srcId);
+            const tgt = entries.find(x => x.id === targetId);
+            if (!src || !tgt) return;
+
+            const srcCat = normalizeCategory(src.category);
+            const tgtCat = normalizeCategory(tgt.category);
+
+            // build ordered list for target category
+            const listTgt = entries
+              .filter(x => normalizeCategory(x.category) === tgtCat && x.id !== srcId)
+              .sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.updatedAt ?? 0) - (b.updatedAt ?? 0));
+
+            const insertIdx = Math.max(0, listTgt.findIndex(x => x.id === targetId));
+            src.category = tgtCat;
+            listTgt.splice(insertIdx, 0, src);
+
+            // reindex target category
+            for (let i = 0; i < listTgt.length; i++) listTgt[i].order = i + 1;
+
+            // if moved across categories, reindex old
+            if (srcCat !== tgtCat) reindexCategoryOrders(srcCat);
+
+            src.updatedAt = now();
+            persist();
+            render();
+            setStatus("Sıra güncellendi", "ok");
+          });
+        });
+
+        updateDirtyUI();
+      }
+
+      async function copyText(text) {
+        const t = String(text ?? "");
+        if (!t) { setStatus("Kopyalanacak metin boş", "warn"); return; }
+
+        // 1) Modern API (secure context)
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(t);
+            setStatus("Kopyalandı", "ok");
+            return;
+          }
+        } catch {}
+
+        // 2) Fallback for file:// / older browsers
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = t;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.top = "-1000px";
+          ta.style.left = "-1000px";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          if (ok) { setStatus("Kopyalandı", "ok"); return; }
+        } catch {}
+
+        setStatus("Kopyalama başarısız. (Yerel sunucu ile açmayı dene)", "error");
+      }
+
+      function saveCurrent() {
+        const title = (els.title.value || "").trim();
+        const category = normalizeCategory(els.category.value);
+        const text = (els.text.value || "").trimEnd();
+
+        if (!title && !text) {
+          setStatus("Başlık veya metin gir", "warn");
+          return;
+        }
+
+        if (activeId) {
+          const e = entries.find(x => x.id === activeId);
+          if (!e) { activeId = null; }
+          else {
+            const oldCat = normalizeCategory(e.category);
+            e.title = title || "(Başlıksız)";
+            e.category = category;
+            if (oldCat !== category) {
+              e.order = nextOrderInCategory(category);
+              reindexCategoryOrders(oldCat);
+              reindexCategoryOrders(category);
+            }
+            e.text = text;
+            e.updatedAt = now();
+            persist();
+            dirty = false;
+            updateDirtyUI();
+            render();
+            setStatus("Güncellendi", "ok");
+            return;
+          }
+        }
+
+        const e = /** @type {Entry} */({
+          id: uid(),
+          title: title || "(Başlıksız)",
+          category,
+          order: nextOrderInCategory(category),
+          text,
+          createdAt: now(),
+          updatedAt: now(),
+        });
+        entries.push(e);
+        persist();
+        activeId = e.id;
+        dirty = false;
+        updateDirtyUI();
+        render();
+        setStatus("Kaydedildi", "ok");
+      }
+
+      function deleteActive() {
+        if (!activeId) return;
+        const e = getActive();
+        if (!e) return;
+        const ok = confirm(`Silinsin mi?\n\n${e.title}`);
+        if (!ok) return;
+        entries = entries.filter(x => x.id !== activeId);
+        persist();
+        resetEditor();
+        setStatus("Silindi", "ok");
+      }
+
+      function exportJson() {
+        const payload = {
+          version: 2,
+          exportedAt: now(),
+          entries,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `metin-kasasi-backup-${new Date().toISOString().slice(0,10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 500);
+        setStatus("Yedek indirildi", "ok");
+      }
+
+      async function importJson(file) {
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const incoming = Array.isArray(data?.entries) ? data.entries : (Array.isArray(data) ? data : null);
+          if (!incoming) throw new Error("Format");
+
+          /** @type {Entry[]} */
+          const cleaned = incoming
+            .filter(x => x && typeof x === "object")
+            .map(normalizeEntry);
+
+          // merge by id (incoming wins)
+          const byId = new Map(entries.map(e => [e.id, e]));
+          for (const e of cleaned) byId.set(e.id, e);
+          entries = Array.from(byId.values());
+          ensureEntryOrders();
+          persist();
+          render();
+          setStatus("İçe aktarıldı", "ok");
+        } catch {
+          setStatus("İçe aktarma başarısız (JSON formatı)", "error");
+        } finally {
+          els.importFile.value = "";
+        }
+      }
+
+      // events
+      els.newBtn.addEventListener("click", () => resetEditor());
+      els.saveBtn.addEventListener("click", () => saveCurrent());
+      els.copyBtn.addEventListener("click", async () => {
+        const t = (els.text.value || "").trimEnd();
+        await copyText(t);
+      });
+      els.deleteBtn.addEventListener("click", () => deleteActive());
+      els.search.addEventListener("input", () => render());
+      els.categoryFilter.addEventListener("change", () => render());
+      els.exportBtn.addEventListener("click", () => exportJson());
+      els.importFile.addEventListener("change", async () => {
+        const f = els.importFile.files?.[0];
+        if (!f) return;
+        await importJson(f);
+      });
+
+      function markDirty() {
+        dirty = true;
+        updateDirtyUI();
+      }
+      els.title.addEventListener("input", () => { markDirty(); });
+      els.category.addEventListener("input", () => { markDirty(); });
+      els.text.addEventListener("input", () => { updateCounts(); markDirty(); });
+
+      // hotkeys
+      document.addEventListener("keydown", async (ev) => {
+        const isMac = navigator.platform?.toLowerCase().includes("mac");
+        const ctrlOrCmd = isMac ? ev.metaKey : ev.ctrlKey;
+
+        // Ctrl+S / Cmd+S
+        if (ctrlOrCmd && ev.key.toLowerCase() === "s") {
+          ev.preventDefault();
+          saveCurrent();
+          return;
+        }
+        // Ctrl+Shift+C (copy current editor text)
+        if (!isMac && ev.ctrlKey && ev.shiftKey && ev.key.toLowerCase() === "c") {
+          ev.preventDefault();
+          const t = (els.text.value || "").trimEnd();
+          await copyText(t);
+          return;
+        }
+      });
+
+      // init
+      loadCollapsedCategories();
+      loadCategoryOrder();
+      load();
+      ensureEntryOrders();
+      render();
+      resetEditor();
+    </script>
+  </body>
+</html>
